@@ -1,3 +1,4 @@
+using apbd_2.Exceptions;
 using apbd_2.Models;
 using apbd_2.Policies;
 using apbd_2.Repositories;
@@ -28,21 +29,41 @@ public class RentalService
 
     public Rental Rent(Guid userId, Guid equipmentId, DateTime rentedAt, int days)
     {
-        throw new NotImplementedException();
+        var user = _users.GetById(userId) ?? throw new EntityNotFoundException("User", userId);
+        var equipment = _equipment.GetById(equipmentId) ?? throw new EntityNotFoundException("Equipment", equipmentId);
+
+        if (equipment.Status != EquipmentStatus.Available)
+            throw new EquipmentUnavailableException(equipment.Name);
+
+        var limit = _limitPolicy.GetMaxActiveRentals(user);
+        if (GetActiveByUser(userId).Count >= limit)
+            throw new RentalLimitExceededException($"{user.FirstName} {user.LastName}", limit);
+
+        var dueAt = rentedAt.AddDays(days);
+
+        var rental = new Rental(user, equipment, rentedAt, dueAt);
+        _rentals.Add(rental);
+        equipment.MarkAsRented();
+        return rental;
     }
 
     public Rental Return(Guid rentalId, DateTime returnedAt)
     {
-        throw new NotImplementedException();
+        var rental = _rentals.GetById(rentalId) ?? throw new EntityNotFoundException("Rental", rentalId);
+        var penalty = _penaltyCalculator.Calculate(rental.DueAt, returnedAt);
+
+        rental.Complete(returnedAt, penalty);
+        rental.Equipment.MarkAsAvailable();
+        return rental;
     }
 
     public IReadOnlyList<Rental> GetActiveByUser(Guid userId)
     {
-        throw new NotImplementedException();
+        return _rentals.GetAll().Where(x => x.IsActive && x.User.Id == userId).ToList();
     }
 
     public IReadOnlyList<Rental> GetOverdue(DateTime now)
     {
-        throw new NotImplementedException();
+        return _rentals.GetAll().Where(x => x.IsOverdue(now)).ToList();
     }
 }
