@@ -14,6 +14,7 @@ public class UserService
 
     public void Add(User user)
     {
-        throw new NotImplementedException();
+        if (_users.GetById(user.Id) == null) 
+            _users.Add(user);
     }
 }
