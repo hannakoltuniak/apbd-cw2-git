@@ -6,6 +6,12 @@ public class DailyPenaltyCalculator : IPenaltyCalculator
 
     public decimal Calculate(DateTime dueAt, DateTime returnedAt)
     {
-        throw new NotImplementedException();
+        if (returnedAt > dueAt)
+        {
+            var delay = returnedAt - dueAt;
+            return delay.Days * RatePerDay;
+        }
+
+        return 0;
     }
 }

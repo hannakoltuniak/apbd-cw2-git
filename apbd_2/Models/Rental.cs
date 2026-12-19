@@ -23,16 +23,26 @@ public class Rental : IEntity
 
     public bool IsOverdue(DateTime now)
     {
-        throw new NotImplementedException();
+        if(IsActive && now > DueAt)
+            return true;
+
+        return false;
     }
 
     public bool WasReturnedOnTime()
     {
-        throw new NotImplementedException();
+        if (ReturnedAt is not null && ReturnedAt <= DueAt)
+            return true;
+
+        return false;
     }
 
     public void Complete(DateTime returnedAt, decimal penalty)
     {
-        throw new NotImplementedException();
+        if (!IsActive)
+            throw new InvalidOperationException("To wypożyczenie zostało już zakończone.");
+
+        Penalty = penalty;
+        ReturnedAt = returnedAt;
     }
 }

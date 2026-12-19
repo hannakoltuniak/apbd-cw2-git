@@ -21,6 +21,17 @@ public class ReportService
 
     public RentalReport Generate(DateTime now)
     {
-        throw new NotImplementedException();
+        var equipment = _equipment.GetAll();
+        var rentals = _rentals.GetAll();
+
+        return new RentalReport(
+            totalEquipment: equipment.Count,
+            availableEquipment: equipment.Count(x => x.Status == EquipmentStatus.Available),
+            rentedEquipment: equipment.Count(x => x.Status == EquipmentStatus.Rented),
+            unavailableEquipment: equipment.Count(x => x.Status == EquipmentStatus.Unavailable),
+            totalUsers: _users.GetAll().Count,
+            activeRentals: rentals.Count(x => x.IsActive),
+            overdueRentals: rentals.Count(x => x.IsOverdue(now)),
+            totalPenalties: rentals.Sum(x => x.Penalty));
     }
 }

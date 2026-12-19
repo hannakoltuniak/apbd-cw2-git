@@ -9,6 +9,11 @@ public class RentalLimitPolicy : IRentalLimitPolicy
 
     public int GetMaxActiveRentals(User user)
     {
-        throw new NotImplementedException();
+        if (user.Type == UserType.Student) 
+            return StudentLimit;
+        if (user.Type == UserType.Employee)
+            return EmployeeLimit;
+
+        return 0;
     }
 }

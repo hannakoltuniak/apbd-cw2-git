@@ -17,16 +17,16 @@ public abstract class Equipment : IEntity
 
     public void MarkAsRented()
     {
-        throw new NotImplementedException();
+        Status = EquipmentStatus.Rented;
     }
 
     public void MarkAsAvailable()
     {
-        throw new NotImplementedException();
+        Status = EquipmentStatus.Available;
     }
 
     public void MarkAsUnavailable()
     {
-        throw new NotImplementedException();
+        Status = EquipmentStatus.Unavailable;
     }
 }
